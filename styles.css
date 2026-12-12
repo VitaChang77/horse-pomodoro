@@ -32,7 +32,7 @@ main{padding:12px 16px 40px;max-width:980px;margin:0 auto}
 .hurdle i{display:block;height:12px;margin-bottom:8px;border:1px solid #999}
 .hurdle .post{position:absolute;left:3px;top:0;width:4px;height:74px;background:#8a6a45}
 #waypoints span{position:absolute;bottom:6%;transform:translateX(-50%);background:#fffb;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-#horseWrap{position:absolute;width:min(30%,230px);cursor:pointer;will-change:left,bottom,transform;filter:drop-shadow(0 6px 4px #0003)}
+#horseWrap{position:absolute;width:min(30%,230px);cursor:pointer;will-change:left,bottom,transform}
 #horseWrap svg{width:100%;height:auto;display:block;overflow:visible}
 #jumpLabel{position:absolute;top:14%;left:50%;transform:translateX(-50%);background:#ff9d2e;color:#fff;font-weight:800;font-size:22px;border-radius:999px;padding:6px 20px}
 #dust{position:absolute;width:60px;height:18px;border-radius:50%;background:#d9c39a;opacity:0;pointer-events:none}
@@ -66,3 +66,29 @@ label.check input{width:auto;margin-right:8px}
 .notify-btn{background:#2f7fe0;margin:12px 0}
 .notify-btn.disabled{background:#bbb;pointer-events:none}
 @media(max-width:560px){.timer{font-size:52px}.stable-house{font-size:40px}}
+
+/* illustrated scenery (v4) */
+#sceneArt{position:absolute;inset:0;pointer-events:none}
+#sceneArt svg.scene-bg,#sceneArt svg.road-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sceneArt .barn{position:absolute;right:1%;bottom:22%;width:min(16%,140px);height:auto}
+.scene .sun,.scene .stands,.scene .road,.scene .pond,.scene .stable-house{display:none}
+#sceneArt .drift{animation:drift 40s ease-in-out infinite alternate}
+#sceneArt .spin{animation:spin 60s linear infinite}
+#sceneArt .twinkle{animation:twinkle 2.6s ease-in-out infinite}
+#sceneArt .firefly{animation:firefly 4s ease-in-out infinite;transform-box:fill-box}
+#sceneArt .shoot{stroke-dasharray:90;animation:shoot 7s ease-out infinite}
+@keyframes drift{to{transform:translateX(60px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes firefly{0%,100%{opacity:.2;transform:translate(0,0)}50%{opacity:1;transform:translate(8px,-10px)}}
+@keyframes shoot{0%{stroke-dashoffset:90;opacity:1}12%{stroke-dashoffset:-90;opacity:0}100%{stroke-dashoffset:-90;opacity:0}}
+@media(prefers-reduced-motion:reduce){#sceneArt *{animation:none!important}}
+
+/* parent password + carrot editor (v5) */
+.carrot-edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.carrot-edit input{width:110px;padding:10px;border:2px solid #e8d3a8;border-radius:10px;font-size:20px;text-align:center;font-weight:800}
+.carrot-edit button:not(.primary),.outline-btn{border:2px solid #e8d3a8;background:#fff;border-radius:999px;padding:10px 18px;font-size:18px;cursor:pointer;min-width:48px}
+.carrot-edit button.primary{padding:10px 24px}
+.pin-input{display:block;width:100%;max-width:240px;margin:10px auto;padding:12px;border:2px solid #e8d3a8;border-radius:12px;font-size:26px;text-align:center;letter-spacing:.3em}
+.pin-error{color:#c0392b;font-weight:700;margin:4px 0}
+.link-btn{background:none;border:0;color:#8a6a45;text-decoration:underline;cursor:pointer;margin-top:12px;font-size:15px}

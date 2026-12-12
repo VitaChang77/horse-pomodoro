@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>閃電蕃茄鐘：養馬收集</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header class="topbar">
@@ -33,6 +33,7 @@
       <button data-scene="starfield" type="button">🌸 星光花田</button>
     </div>
     <div id="scene" class="scene pasture" aria-label="小馬跑回馬廄的路">
+      <div id="sceneArt" aria-hidden="true"></div>
       <div class="sun"></div>
       <div class="stands" aria-hidden="true"></div>
       <div class="road" aria-hidden="true"></div>
@@ -104,6 +105,19 @@
     <p class="hint">網頁不能在背景自己傳訊息：完成後會打開「訊息」App，內容已經寫好，小朋友再按傳送就好。聯絡方式只存在這台裝置的瀏覽器裡。</p>
     <a id="testSms" class="button-link" href="#">先試送一則看看</a>
 
+    <h3>紅蘿蔔數量</h3>
+    <div class="carrot-edit">
+      <button id="carrotMinus" type="button" aria-label="減少一根">−</button>
+      <input id="carrotInput" type="number" min="0" max="9999" inputmode="numeric" aria-label="紅蘿蔔數量">
+      <button id="carrotPlus" type="button" aria-label="增加一根">＋</button>
+      <button id="carrotSave" class="primary" type="button">儲存</button>
+    </div>
+    <p id="carrotNote" class="hint">改好數字後按「儲存」，小朋友的紅蘿蔔會變成這個數量。</p>
+
+    <h3>家長密碼</h3>
+    <p class="hint">每次進入家長設定都要輸入密碼，離開這一頁就會自動鎖上。</p>
+    <button id="pinChange" class="outline-btn" type="button">更改家長密碼</button>
+
     <h3>累計進度</h3>
     <p id="parentProgress"></p>
     <button id="resetAll" class="danger" type="button">清除全部進度</button>
@@ -121,6 +135,21 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<div id="pinModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-emoji">🔒</div>
+    <h2 id="pinTitle">家長密碼</h2>
+    <p id="pinText" class="hint"></p>
+    <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="家長密碼">
+    <p id="pinError" class="pin-error" hidden></p>
+    <div class="controls">
+      <button id="pinOk" class="primary" type="button">確定</button>
+      <button id="pinCancel" type="button">取消</button>
+    </div>
+    <button id="pinForgot" class="link-btn" type="button">忘記密碼？</button>
+  </div>
+</div>
+
+<script src="app.js?v=5"></script>
 </body>
 </html>
