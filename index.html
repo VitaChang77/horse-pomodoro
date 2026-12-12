@@ -1,127 +1,126 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>閃電蕃茄鐘</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>閃電蕃茄鐘：養馬收集</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="child-screen" class="screen" aria-label="孩子畫面">
-    <header class="top-bar">
-      <div class="today" aria-label="今天的進度">
-        <span class="today-label">今天</span>
-        <span id="today-stars" class="stars" aria-hidden="true"></span>
-        <span id="today-text" class="today-text"></span>
-      </div>
-      <div class="carrots" aria-label="紅蘿蔔">
-        <span aria-hidden="true">🥕</span>
-        <span id="carrot-count">0</span>
-        <span id="carrot-goal" class="carrot-goal"></span>
-      </div>
-      <button id="parent-button" class="parent-button" type="button" aria-label="家長設定">⚙︎</button>
-    </header>
+<header class="topbar">
+  <div class="brand">🐴 閃電蕃茄鐘</div>
+  <div class="stats">
+    <span title="紅蘿蔔">🥕 <b id="carrots">0</b></span>
+    <span title="今日輪數">⭐ <b id="todayRounds">0</b></span>
+    <span title="累計輪數">🏁 <b id="totalRounds">0</b></span>
+  </div>
+</header>
 
-    <section class="scene-wrap">
-      <svg id="scene" role="img" aria-label="小馬跑向馬廄"></svg>
-      <button id="feed-button" class="feed-button" type="button" hidden>
-        <span class="feed-carrot" aria-hidden="true">🥕</span>
-        <span id="feed-label" class="feed-label"></span>
-      </button>
-      <div id="hearts" class="hearts" aria-hidden="true"></div>
-    </section>
+<nav class="tabs" role="tablist">
+  <button data-tab="track" class="tab active" type="button">賽道</button>
+  <button data-tab="stable" class="tab lockable" type="button">我的馬廄</button>
+  <button data-tab="shop" class="tab lockable" type="button">裝備店</button>
+  <button data-tab="parent" class="tab lockable" type="button">家長設定</button>
+</nav>
+<p id="lockNote" class="lock-note" hidden>🔒 專心鎖定中 — 完成這一輪後才能逛馬廄和裝備店</p>
 
-    <p id="message" class="message" aria-live="polite"></p>
-    <p id="reward-banner" class="reward-banner" hidden></p>
-    <div class="report-area">
-      <a id="report-link" class="report-button" hidden>告訴媽媽！💌</a>
-      <p id="report-missing" class="report-missing" hidden>請爸爸媽媽先設定要傳給誰</p>
+<main>
+  <section id="panel-track" class="panel active">
+    <div class="scene-switch lockable-wrap" role="group" aria-label="場景">
+      <button data-scene="pasture" type="button">🌳 陽光牧場</button>
+      <button data-scene="arena" type="button">🏟️ 馬術比賽場</button>
+      <button data-scene="starfield" type="button">🌸 星光花田</button>
     </div>
-
-    <div class="controls">
-      <button id="start-button" class="big-button" type="button"></button>
-      <button id="pause-button" class="mid-button" type="button">暫停</button>
-      <button id="resume-button" class="big-button" type="button">繼續</button>
-      <button id="restart-button" class="small-button" type="button">重新來過</button>
+    <div id="scene" class="scene pasture" aria-label="小馬跑回馬廄的路">
+      <div class="sun"></div>
+      <div class="stands" aria-hidden="true"></div>
+      <div class="road" aria-hidden="true"></div>
+      <div class="stable-house" aria-hidden="true">🏠<span>馬廄</span></div>
+      <div class="pond" aria-hidden="true"></div>
+      <div id="hurdles" aria-hidden="true"></div>
+      <div id="waypoints" aria-hidden="true"></div>
+      <div id="horseWrap" title="點一下小馬"></div>
+      <div id="jumpLabel" hidden>跳欄！</div>
+      <div id="dust" aria-hidden="true"></div>
     </div>
-  </main>
-
-  <p id="toast" class="toast" role="status" hidden></p>
-
-  <section id="parent-screen" class="parent-screen" role="dialog" aria-modal="true" aria-labelledby="parent-title" hidden>
-    <div id="pin-gate" class="panel pin-panel" hidden>
-      <h2>家長密碼</h2>
-      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4 位數家長密碼">
-      <div class="row">
-        <button id="pin-cancel" class="secondary" type="button">取消</button>
-        <button id="pin-ok" class="primary" type="button">進入</button>
+    <div class="timer-box">
+      <div id="horseNameLabel" class="horse-name"></div>
+      <div id="timer" class="timer">10:00</div>
+      <div id="phaseLabel" class="phase">準備好了嗎？</div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="controls">
+        <button id="startBtn" class="primary" type="button">開始專心</button>
+        <button id="pauseBtn" type="button" hidden>暫停</button>
+        <button id="resetBtn" type="button">重設</button>
       </div>
     </div>
-
-    <form id="parent-form" class="panel" novalidate hidden>
-      <h2 id="parent-title"></h2>
-      <p id="setup-intro" class="hint">歡迎！請先設定家長密碼和下面的項目，完成後孩子就可以開始使用。</p>
-
-      <fieldset>
-        <legend>小馬與時間</legend>
-        <label>小馬名字<input name="horseName" type="text" maxlength="10" autocomplete="off"></label>
-        <span class="field-error" data-for="horseName"></span>
-        <label>專心時間
-          <select name="focusMinutes">
-            <option value="5">5 分鐘</option><option value="10">10 分鐘</option>
-            <option value="15">15 分鐘</option><option value="20">20 分鐘</option>
-          </select>
-        </label>
-        <span class="field-error" data-for="focusMinutes"></span>
-        <label>休息時間
-          <select name="breakMinutes">
-            <option value="3">3 分鐘</option><option value="4">4 分鐘</option><option value="5">5 分鐘</option>
-          </select>
-        </label>
-        <span class="field-error" data-for="breakMinutes"></span>
-        <label>每日目標（輪）<input name="dailyGoal" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
-        <span class="field-error" data-for="dailyGoal"></span>
-      </fieldset>
-
-      <fieldset>
-        <legend>紅蘿蔔獎勵</legend>
-        <label>集滿幾根可以換<input name="redeemThreshold" type="number" min="1" max="50" step="1" inputmode="numeric"></label>
-        <span class="field-error" data-for="redeemThreshold"></span>
-        <label>可以換什麼<input name="rewardText" type="text" maxlength="40" autocomplete="off"></label>
-        <span class="field-error" data-for="rewardText"></span>
-        <div id="redeem-row" class="redeem-row">
-          <span>目前有 <b id="parent-carrots">0</b> 根紅蘿蔔</span>
-          <button id="redeem-button" class="secondary" type="button"></button>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>完成回報</legend>
-        <label>傳給誰<input name="recipient" type="text" inputmode="email" autocomplete="off" placeholder="0912345678 或 Apple ID 信箱"></label>
-        <span class="field-error" data-for="recipient"></span>
-        <p class="hint">每天完成目標後，孩子可以按「告訴媽媽！」，用「訊息」App 傳 iMessage 給這個人。</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>家長密碼</legend>
-        <label>4 位數密碼<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>
-        <span class="field-error" data-for="pin"></span>
-        <label>再輸入一次<input name="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>
-        <span class="field-error" data-for="pinConfirm"></span>
-        <p id="pin-keep-hint" class="hint">不修改密碼請留白。</p>
-      </fieldset>
-
-      <p class="warning">注意：所有資料只存在這台 iPad 的 Safari 裡。清除 Safari 的瀏覽資料，紅蘿蔔和設定都會消失。</p>
-      <p class="hint">建議用 iPad 的「螢幕使用時間」，讓寫作業時段只能使用 Safari 和「訊息」。請不要開啟「引導使用模式」，否則無法打開「訊息」App。</p>
-
-      <div class="row">
-        <button id="parent-close" class="secondary" type="button">關閉</button>
-        <button class="primary" type="submit">儲存</button>
-      </div>
-    </form>
   </section>
 
-  <script type="module" src="src/app.js"></script>
+  <section id="panel-stable" class="panel">
+    <h2>我的馬廄</h2>
+    <p class="hint">完成輪數就能領取新馬，領到後可以幫牠取名字。</p>
+    <div id="stableGrid" class="grid"></div>
+  </section>
+
+  <section id="panel-shop" class="panel">
+    <h2>裝備店</h2>
+    <p class="hint">用紅蘿蔔買裝備，買了會直接穿到現在的馬身上。</p>
+    <div id="shopGrid" class="grid"></div>
+  </section>
+
+  <section id="panel-parent" class="panel">
+    <h2>家長設定</h2>
+    <label>專心時間
+      <select id="focusMin">
+        <option value="1">1 分鐘（試玩）</option>
+        <option value="5">5 分鐘</option>
+        <option value="10">10 分鐘</option>
+        <option value="15">15 分鐘</option>
+        <option value="20">20 分鐘</option>
+        <option value="25">25 分鐘</option>
+      </select>
+    </label>
+    <label>休息時間
+      <select id="breakMin">
+        <option value="3">3 分鐘</option>
+        <option value="4">4 分鐘</option>
+        <option value="5">5 分鐘</option>
+      </select>
+    </label>
+    <label>場景
+      <select id="sceneSelect">
+        <option value="pasture">陽光牧場</option>
+        <option value="arena">馬術比賽場</option>
+        <option value="starfield">星光花田</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="soundToggle"> 音效</label>
+
+    <h3>通知爸媽（iMessage）</h3>
+    <label class="check"><input type="checkbox" id="notifyToggle"> 完成一輪後通知爸媽</label>
+    <label>爸爸的電話或 Apple ID<input type="text" id="dadContact" autocomplete="off" placeholder="例如 09xx-xxx-xxx"></label>
+    <label>媽媽的電話或 Apple ID<input type="text" id="momContact" autocomplete="off" placeholder="例如 09xx-xxx-xxx"></label>
+    <p class="hint">網頁不能在背景自己傳訊息：完成後會打開「訊息」App，內容已經寫好，小朋友再按傳送就好。聯絡方式只存在這台裝置的瀏覽器裡。</p>
+    <a id="testSms" class="button-link" href="#">先試送一則看看</a>
+
+    <h3>累計進度</h3>
+    <p id="parentProgress"></p>
+    <button id="resetAll" class="danger" type="button">清除全部進度</button>
+  </section>
+</main>
+
+<div id="doneModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-emoji">🎉🥕</div>
+    <h2 id="doneTitle">完成了！</h2>
+    <p id="doneText"></p>
+    <a id="notifyBtn" class="notify-btn" href="#">用 iMessage 告訴爸媽：我完成了！</a>
+    <p id="notifyHint" class="hint"></p>
+    <button id="doneClose" class="primary" type="button">休息一下</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
