@@ -92,3 +92,35 @@ label.check input{width:auto;margin-right:8px}
 .pin-input{display:block;width:100%;max-width:240px;margin:10px auto;padding:12px;border:2px solid #e8d3a8;border-radius:12px;font-size:26px;text-align:center;letter-spacing:.3em}
 .pin-error{color:#c0392b;font-weight:700;margin:4px 0}
 .link-btn{background:none;border:0;color:#8a6a45;text-decoration:underline;cursor:pointer;margin-top:12px;font-size:15px}
+/* v6: stable cards look like the real stall fronts (black bars above, pine planks below) */
+#stableGrid .stall{position:relative;margin:-4px -4px 8px;height:150px;border:4px solid #1d1c20;border-radius:10px;overflow:hidden;
+  background:
+    linear-gradient(#1d1c20,#1d1c20) 0 54%/100% 5px no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 10px,#1d1c20 10px 13px) top/100% 54% no-repeat,
+    linear-gradient(#cfe7b9,#8fbf7a 70%,#6c9b5c) top/100% 54% no-repeat,
+    linear-gradient(#e6c48f,#d6ad70) bottom/100% 16% no-repeat,
+    repeating-linear-gradient(180deg,#cd7a33 0 12px,#a95f20 12px 13px) bottom/100% 46% no-repeat}
+#stableGrid .stall svg{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:172px;height:auto;filter:drop-shadow(0 2px 2px #0004)}
+#stableGrid .card h3{display:inline-block;background:#1d1c20;color:#fff;border-radius:5px;padding:3px 12px;font-size:16px}
+/* v7: bigger scene, scenery scrolls past in layers while the horse gallops */
+.scene{height:min(64vw,480px);min-height:300px}
+#sceneArt .px{position:absolute;left:0;right:0;background-repeat:repeat-x;background-size:auto 100%;will-change:background-position}
+#sceneArt .barn{right:auto;left:120%;bottom:27%;width:min(22%,180px);transform:none}
+#horseWrap{width:min(30%,240px)}
+#dust{width:90px;height:40px;background:none;border-radius:0;opacity:1}
+#dust i{position:absolute;left:10px;bottom:2px;width:22px;height:16px;border-radius:50%;background:#d9c39a;opacity:0}
+.scene.arena #dust i{background:#efd6a4}
+.scene.starfield #dust i{background:#e4d8ff}
+#dust.on i{animation:puff .56s linear infinite}
+#dust i:nth-child(2){animation-delay:-.11s}#dust i:nth-child(3){animation-delay:-.22s}
+#dust i:nth-child(4){animation-delay:-.34s}#dust i:nth-child(5){animation-delay:-.45s}
+@keyframes puff{0%{transform:translate(0,0) scale(.4);opacity:.75}100%{transform:translate(-80px,-18px) scale(1.6);opacity:0}}
+.hurdle{bottom:15%}
+#waypoints{position:absolute;left:4%;right:4%;top:10px;pointer-events:none}
+#waypoints .minimap{position:relative;height:28px;background:#fffd;border-radius:999px;box-shadow:0 1px 4px #0002;margin:0 6px}
+#waypoints .mm-line{position:absolute;left:14px;right:14px;top:50%;border-top:3px dashed #c9a46a;transform:none}
+#waypoints .minimap span:not(.mm-line){position:absolute;top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;padding:0;border-radius:0;font-size:16px;line-height:1}
+#waypoints .minimap .mm-half{font-size:12px;font-weight:800;color:#8a6a3a;background:#fff;border-radius:6px;padding:2px 6px}
+#waypoints .minimap .mm-barn{left:100%}
+#waypoints .minimap .mm-horse{font-size:20px;transform:translate(-50%,-50%) scaleX(-1)}
+@media(prefers-reduced-motion:reduce){#dust.on i{animation-duration:1.4s}}
