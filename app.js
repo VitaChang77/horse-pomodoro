@@ -1116,11 +1116,12 @@ function openGame(id, opt){
   $("gameTitle").textContent = `${g.emoji} ${g.name}`;
   $("gameHow").textContent = g.how;
   $("gameInfo").textContent = "";
-  $("gameBoard").className = "game-board " + id;
+  $("gameBoard").className = "game-board";
   $("gameBoard").innerHTML = `<button class="primary big" id="gameGo" type="button">準備好了，開始！</button>`;
   $("gameResult").hidden = true;
   $("gameGo").addEventListener("click", () => {
     ensureToday(); S.gamesToday++; save(); renderTop();
+    $("gameBoard").className = "game-board " + id;
     ({ schulte:startSchulte, gonogo:startGoNoGo, corsi:startCorsi, pairs:startPairs })[id](opt);
   });
   game = { id, opt };

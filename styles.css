@@ -295,3 +295,4 @@ select,input[type=text],input[type=number],.pin-input{background:#fff}
 main,.panel,.hint,label,p,h2,h3{color:inherit}
 .hint{color:#57606a}
 .link-btn{color:var(--blueDk)}
+html,body{min-height:100%}body{min-height:100vh}
