@@ -4,29 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>閃電蕃茄鐘：養馬收集</title>
-<link rel="stylesheet" href="styles.css?v=7">
+<title>閃電小馬牧場</title>
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">🐴 閃電蕃茄鐘</div>
+  <div class="brand">🐴 閃電小馬牧場</div>
   <div class="stats">
-    <span title="紅蘿蔔">🥕 <b id="carrots">0</b></span>
-    <span title="今日輪數">⭐ <b id="todayRounds">0</b></span>
-    <span title="累計輪數">🏁 <b id="totalRounds">0</b></span>
+    <span title="金幣">🪙 <b id="coins">0</b></span>
+    <span title="今天專心輪數">⭐ <b id="todayRounds">0</b></span>
+    <span title="今天還能玩的小遊戲">🎮 <b id="gamesLeftTop">0</b></span>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button data-tab="track" class="tab active" type="button">賽道</button>
-  <button data-tab="stable" class="tab lockable" type="button">我的馬廄</button>
-  <button data-tab="shop" class="tab lockable" type="button">裝備店</button>
+  <button data-tab="home" class="tab active lockable" type="button">🏠 馬廄</button>
+  <button data-tab="games" class="tab lockable" type="button">🎮 小遊戲</button>
+  <button data-tab="track" class="tab" type="button">🏁 專心跑道</button>
+  <button data-tab="shop" class="tab lockable" type="button">🛒 商店</button>
   <button data-tab="parent" class="tab lockable" type="button">家長設定</button>
 </nav>
-<p id="lockNote" class="lock-note" hidden>🔒 專心鎖定中 — 完成這一輪後才能逛馬廄和裝備店</p>
+<p id="lockNote" class="lock-note" hidden>🔒 專心中 — 跑完這一輪、休息時間就能回馬廄</p>
 
 <main>
-  <section id="panel-track" class="panel active">
+  <section id="panel-home" class="panel active">
+    <div id="horsePicker" class="horse-picker"></div>
+    <div id="homeStage" class="home-stage">
+      <div id="stallArt" aria-hidden="true"></div>
+      <div id="homeHorse" title="摸摸牠"></div>
+      <div id="dirt" aria-hidden="true"></div>
+      <div id="fx" aria-hidden="true"></div>
+      <div id="brushCursor" hidden aria-hidden="true">🪮</div>
+      <div id="bubble" class="bubble"></div>
+    </div>
+    <div class="home-info">
+      <div class="home-name-row"><h2 id="homeName"></h2><button id="renameBtn" class="link-btn" type="button">✏️ 改名字</button></div>
+      <div class="bond"><span id="homeBond"></span><div class="bond-track"><div id="bondBar"></div></div><small id="bondHint"></small></div>
+      <div class="bars">
+        <div class="stat"><span>🍽️ 飽足</span><div class="track"><div id="bar-full"></div></div><b id="val-full"></b></div>
+        <div class="stat"><span>🫧 乾淨</span><div class="track"><div id="bar-clean"></div></div><b id="val-clean"></b></div>
+        <div class="stat"><span>😊 心情</span><div class="track"><div id="bar-mood"></div></div><b id="val-mood"></b></div>
+      </div>
+      <p id="careLeft" class="hint"></p>
+    </div>
+    <h3>餵牠吃東西</h3>
+    <div id="foodTray" class="food-tray"></div>
+    <div class="care-actions">
+      <button id="brushBtn" type="button">🪮 刷毛</button>
+      <button id="petBtn" type="button">🤚 摸摸</button>
+      <button data-goto="track" class="primary" type="button">🏁 一起去跑步</button>
+      <button data-goto="games" type="button">🎮 玩小遊戲賺金幣</button>
+    </div>
+    <h3>幫牠打扮</h3>
+    <div id="wardrobe" class="wardrobe"></div>
+  </section>
+
+  <section id="panel-games" class="panel">
+    <div id="gameMenuWrap">
+      <h2>專注力小遊戲</h2>
+      <p class="hint">每一局大約 1 分鐘，玩得越好金幣越多。<span id="gamesLeft"></span></p>
+      <div id="gameMenu" class="grid"></div>
+    </div>
+    <div id="gameStage" hidden>
+      <div class="game-head"><h2 id="gameTitle"></h2><button id="gameQuit" class="link-btn" type="button">✕ 離開</button></div>
+      <p id="gameHow" class="hint"></p>
+      <div id="gameInfo" class="game-info"></div>
+      <div id="gameBoard" class="game-board"></div>
+      <div id="gameResult" class="game-result" hidden></div>
+    </div>
+  </section>
+
+  <section id="panel-track" class="panel">
     <div class="scene-switch lockable-wrap" role="group" aria-label="場景">
       <button data-scene="pasture" type="button">🌳 陽光牧場</button>
       <button data-scene="arena" type="button">🏟️ 馬術比賽場</button>
@@ -45,6 +93,7 @@
       <div id="jumpLabel" hidden>跳欄！</div>
       <div id="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <p id="roundReward" class="hint center"></p>
     <div class="timer-box">
       <div id="horseNameLabel" class="horse-name"></div>
       <div id="timer" class="timer">10:00</div>
@@ -58,16 +107,16 @@
     </div>
   </section>
 
-  <section id="panel-stable" class="panel">
-    <h2>我的馬廄</h2>
-    <p class="hint">完成輪數就能領取新馬，領到後可以幫牠取名字。</p>
-    <div id="stableGrid" class="grid"></div>
-  </section>
-
   <section id="panel-shop" class="panel">
-    <h2>裝備店</h2>
-    <p class="hint">用紅蘿蔔買裝備，買了會直接穿到現在的馬身上。</p>
-    <div id="shopGrid" class="grid"></div>
+    <h2>商店　<small>你有 🪙 <b id="shopCoins">0</b></small></h2>
+    <h3>食物</h3>
+    <div id="foodShop" class="grid"></div>
+    <h3>裝備</h3>
+    <p class="hint">買一次，每一匹馬都可以穿。</p>
+    <div id="gearShop" class="grid"></div>
+    <h3>馬市</h3>
+    <p class="hint">存夠金幣就能帶新馬回家。</p>
+    <div id="horseShop" class="grid"></div>
   </section>
 
   <section id="panel-parent" class="panel">
@@ -96,23 +145,37 @@
         <option value="starfield">星光花田</option>
       </select>
     </label>
+    <label>每天小遊戲次數
+      <select id="gameLimit">
+        <option value="3">3 次</option>
+        <option value="6">6 次</option>
+        <option value="10">10 次</option>
+        <option value="15">15 次</option>
+        <option value="99">不限</option>
+      </select>
+    </label>
+    <p class="hint">每局小遊戲大約 1 分鐘。專心跑道不受次數限制，拿到的金幣也最多。</p>
     <label class="check"><input type="checkbox" id="soundToggle"> 音效</label>
 
     <h3>通知爸媽（iMessage）</h3>
-    <label class="check"><input type="checkbox" id="notifyToggle"> 完成一輪後通知爸媽</label>
+    <label class="check"><input type="checkbox" id="notifyToggle"> 專心跑道或小遊戲完成後，可以通知爸媽</label>
     <label>爸爸的電話或 Apple ID<input type="text" id="dadContact" autocomplete="off" placeholder="例如 09xx-xxx-xxx"></label>
     <label>媽媽的電話或 Apple ID<input type="text" id="momContact" autocomplete="off" placeholder="例如 09xx-xxx-xxx"></label>
     <p class="hint">網頁不能在背景自己傳訊息：完成後會打開「訊息」App，內容已經寫好，小朋友再按傳送就好。聯絡方式只存在這台裝置的瀏覽器裡。</p>
     <a id="testSms" class="button-link" href="#">先試送一則看看</a>
 
-    <h3>紅蘿蔔數量</h3>
+    <h3>金幣數量</h3>
     <div class="carrot-edit">
-      <button id="carrotMinus" type="button" aria-label="減少一根">−</button>
-      <input id="carrotInput" type="number" min="0" max="9999" inputmode="numeric" aria-label="紅蘿蔔數量">
-      <button id="carrotPlus" type="button" aria-label="增加一根">＋</button>
-      <button id="carrotSave" class="primary" type="button">儲存</button>
+      <button id="coinMinus" type="button" aria-label="減少 10 金幣">−</button>
+      <input id="coinInput" type="number" min="0" max="99999" inputmode="numeric" aria-label="金幣數量">
+      <button id="coinPlus" type="button" aria-label="增加 10 金幣">＋</button>
+      <button id="coinSave" class="primary" type="button">儲存</button>
     </div>
-    <p id="carrotNote" class="hint">改好數字後按「儲存」，小朋友的紅蘿蔔會變成這個數量。</p>
+    <p id="coinNote" class="hint">改好數字後按「儲存」，小朋友的金幣會變成這個數量。</p>
+
+    <h3>小遊戲紀錄</h3>
+    <p class="hint">數字馬場和馬兒配對是數字越小越好，其他越大越好。這些是練習紀錄，不是檢測結果。</p>
+    <table id="gameRecords" class="records"></table>
 
     <h3>家長密碼</h3>
     <p class="hint">每次進入家長設定都要輸入密碼，離開這一頁就會自動鎖上。</p>
@@ -126,15 +189,17 @@
 
 <div id="doneModal" class="modal" hidden>
   <div class="modal-card">
-    <div class="modal-emoji">🎉🥕</div>
+    <div class="modal-emoji">🎉🪙</div>
     <h2 id="doneTitle">完成了！</h2>
     <p id="doneText"></p>
     <a id="notifyBtn" class="notify-btn" href="#">用 iMessage 告訴爸媽：我完成了！</a>
     <p id="notifyHint" class="hint"></p>
-    <button id="doneClose" class="primary" type="button">休息一下</button>
+    <div class="controls">
+      <button id="doneHome" class="primary" type="button">回馬廄照顧牠</button>
+      <button id="doneClose" type="button">在跑道休息</button>
+    </div>
   </div>
 </div>
-
 <div id="pinModal" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-emoji">🔒</div>
@@ -150,6 +215,8 @@
   </div>
 </div>
 
-<script src="app.js?v=7"></script>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js?v=11"></script>
 </body>
 </html>

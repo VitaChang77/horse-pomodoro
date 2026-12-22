@@ -1,38 +1,53 @@
 "use strict";
-/* 閃電蕃茄鐘：養馬收集 — standalone static version.
+/* 閃電小馬牧場：養馬、專心跑道、專注力小遊戲 — standalone static version.
    Progress is saved in localStorage on this device only.
    No personal data is bundled; parent contacts default to empty. */
 
 const HORSES = [
-  // the first four are drawn after the real horses at the riding stable
-  { id:"lightning", name:"閃電", coat:"#efe9e3", mane:"#77767a", tail:"#e6e2da", marking:"", muzzle:"#d3aaa3", pattern:"flea", fleck:"#9c5a3a", req:0 },
-  { id:"cloud", name:"小白雲", coat:"#e6e6e3", mane:"#bdbcb8", tail:"#dcdbd7", marking:"", muzzle:"#6e6e73", req:2 },
-  { id:"cocoa", name:"可可", coat:"#3f2823", mane:"#151012", marking:"", muzzle:"#2b1d1a", req:5 },
-  { id:"flower", name:"花花", coat:"#a8531f", mane:"#e4b47a", marking:"#fbf7f1", pattern:"pinto", tack:true, req:10 },
-  { id:"storm", name:"黑旋風", coat:"#3a3a42", mane:"#15151a", marking:"#8a8a96", req:18 },
-  { id:"prince", name:"金鬃王子", coat:"#d9a44a", mane:"#f6d67c", marking:"#fff6dd", req:30 },
-  { id:"rainbow", name:"傳說的彩虹小馬", coat:"#f6e7f4", mane:"#e56aa0", marking:"#b388e6", req:50 },
+  // 閃電 is a plain brown horse; the next ones are drawn after the real horses at the riding stable
+  { id:"lightning", name:"閃電", coat:"#8a5530", mane:"#24160f", tail:"#24160f", marking:"", muzzle:"#5a3622", price:0 },
+  { id:"cloud", name:"小白雲", coat:"#e6e6e3", mane:"#bdbcb8", tail:"#dcdbd7", marking:"", muzzle:"#6e6e73", price:150, req:2 },
+  { id:"cocoa", name:"可可", coat:"#3f2823", mane:"#151012", marking:"", muzzle:"#2b1d1a", price:250, req:5 },
+  { id:"chestnut", name:"栗子", coat:"#9a5226", mane:"#6a3315", marking:"#fbf5ec", price:300 },
+  { id:"buckskin", name:"布丁", coat:"#cfa468", mane:"#2a1d15", tail:"#241913", marking:"", price:350 },
+  { id:"flower", name:"花花", coat:"#a8531f", mane:"#e4b47a", marking:"#fbf7f1", pattern:"pinto", tack:true, price:400, req:10 },
+  { id:"storm", name:"黑旋風", coat:"#3a3a42", mane:"#15151a", marking:"#8a8a96", price:600, req:18 },
+  { id:"prince", name:"金鬃王子", coat:"#d9a44a", mane:"#f6d67c", marking:"#fff6dd", price:900, req:30 },
+  { id:"rainbow", name:"傳說的彩虹小馬", coat:"#f6e7f4", mane:"#e56aa0", marking:"#b388e6", price:1500, req:50 },
 ];
 const EQUIPMENT = [
-  { id:"strawhat", name:"草帽", slot:"hat", price:3, emoji:"👒" },
-  { id:"wreath", name:"花圈", slot:"hat", price:5, emoji:"🌸" },
-  { id:"crown", name:"皇冠", slot:"hat", price:15, emoji:"👑" },
-  { id:"bow", name:"紅蝴蝶結", slot:"accessory", price:4, emoji:"🎀" },
-  { id:"bell", name:"金鈴鐺", slot:"accessory", price:6, emoji:"🔔" },
-  { id:"sunglasses", name:"墨鏡", slot:"accessory", price:7, emoji:"🕶️" },
-  { id:"bluesaddle", name:"藍馬鞍", slot:"saddle", price:8, emoji:"🟦" },
-  { id:"goldsaddle", name:"金馬鞍", slot:"saddle", price:20, emoji:"🟨" },
-  { id:"redcape", name:"紅披風", slot:"cape", price:12, emoji:"🧣" },
-  { id:"starcape", name:"星星披風", slot:"cape", price:25, emoji:"⭐" },
+  { id:"strawhat", name:"草帽", slot:"hat", price:30, emoji:"👒" },
+  { id:"bow", name:"紅蝴蝶結", slot:"accessory", price:40, emoji:"🎀" },
+  { id:"wreath", name:"花圈", slot:"hat", price:50, emoji:"🌸" },
+  { id:"bell", name:"金鈴鐺", slot:"accessory", price:60, emoji:"🔔" },
+  { id:"sunglasses", name:"墨鏡", slot:"accessory", price:70, emoji:"🕶️" },
+  { id:"bluesaddle", name:"藍馬鞍", slot:"saddle", price:80, emoji:"🟦" },
+  { id:"pinksaddle", name:"粉紅馬鞍", slot:"saddle", price:90, emoji:"🩷" },
+  { id:"santa", name:"聖誕帽", slot:"hat", price:100, emoji:"🎅" },
+  { id:"greensaddle", name:"綠馬鞍", slot:"saddle", price:110, emoji:"🟩" },
+  { id:"redcape", name:"紅披風", slot:"cape", price:120, emoji:"🧣" },
+  { id:"crown", name:"皇冠", slot:"hat", price:150, emoji:"👑" },
+  { id:"purplecape", name:"紫披風", slot:"cape", price:160, emoji:"🟪" },
+  { id:"goldsaddle", name:"金馬鞍", slot:"saddle", price:200, emoji:"🟨" },
+  { id:"starcape", name:"星星披風", slot:"cape", price:250, emoji:"⭐" },
 ];
+const FOODS = [
+  { id:"hay", name:"乾草", emoji:"🌾", price:0, full:12, mood:0, bond:0 },
+  { id:"carrot", name:"紅蘿蔔", emoji:"🥕", price:5, full:20, mood:8, bond:2 },
+  { id:"apple", name:"蘋果", emoji:"🍎", price:8, full:25, mood:12, bond:3 },
+  { id:"sugar", name:"方糖", emoji:"🧊", price:12, full:5, mood:22, bond:3 },
+];
+const SLOT_NAME = { hat:"帽子", accessory:"小飾品", saddle:"馬鞍", cape:"披風" };
 const HURDLES = [0.25, 0.5, 0.75]; // arena fence positions (progress)
 const KEY = "horsePomodoroCollectionV1";
+const DAY = () => new Date().toDateString();
 
 const defaultState = () => ({
-  carrots:0, roundsTotal:0, roundsToday:0, today:new Date().toDateString(),
+  v:2, coins:30, roundsTotal:0, roundsToday:0, today:DAY(), gamesToday:0,
   ownedHorses:["lightning"], currentHorse:"lightning", names:{},
-  ownedEquip:[], equipped:{},
-  settings:{ focusMin:10, breakMin:3, sound:true, scene:"pasture",
+  ownedEquip:[], gear:{}, food:{ carrot:3, apple:1, sugar:0 },
+  care:{}, best:{}, hist:{},
+  settings:{ focusMin:10, breakMin:3, sound:true, scene:"pasture", gameLimit:6,
              notify:true, dad:"", mom:"", pinHash:"" },
 });
 let S = load();
@@ -40,9 +55,19 @@ function load(){
   try{
     const raw = localStorage.getItem(KEY);
     if(!raw) return defaultState();
-    const s = Object.assign(defaultState(), JSON.parse(raw));
-    s.settings = Object.assign(defaultState().settings, s.settings||{});
-    if(s.today !== new Date().toDateString()){ s.today = new Date().toDateString(); s.roundsToday = 0; }
+    const old = JSON.parse(raw);
+    const s = Object.assign(defaultState(), old);
+    s.settings = Object.assign(defaultState().settings, old.settings||{});
+    if(!old.v){                                   // version 1 (timer + carrots) -> version 2 (horse care + coins)
+      s.coins = (Number(old.carrots) || 0) * 10 + 30;
+      s.gear = old.currentHorse ? { [old.currentHorse]: old.equipped || {} } : {};
+      HORSES.forEach(h => { if(h.req && s.roundsTotal >= h.req && !s.ownedHorses.includes(h.id)) s.ownedHorses.push(h.id); });
+      delete s.carrots; delete s.equipped; s.v = 2;
+    }
+    s.ownedHorses = s.ownedHorses.filter(id => HORSES.some(h => h.id === id));
+    if(!s.ownedHorses.length) s.ownedHorses = ["lightning"];
+    if(!s.ownedHorses.includes(s.currentHorse)) s.currentHorse = s.ownedHorses[0];
+    if(s.today !== DAY()){ s.today = DAY(); s.roundsToday = 0; s.gamesToday = 0; }
     return s;
   }catch(e){ return defaultState(); }
 }
@@ -50,6 +75,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 const $ = id => document.getElementById(id);
 const horseById = id => HORSES.find(h=>h.id===id) || HORSES[0];
 const displayName = h => (S.names[h.id] || h.name);
+const gearOf = id => (S.gear[id] || (S.gear[id] = {}));
 
 /* ---------- detailed horse SVG (side profile, articulated gallop) ----------
    The horse is drawn once per horse/equipment change; each animation frame only
@@ -267,7 +293,8 @@ function horseSVG(h, opts){
   let back = "", head = "", neckEq = "";
   if(eq.cape){
     const star = eq.cape === "starcape";
-    back += `<path d="M199 62C168 52 132.8 56 109.4 72C100.1 86 104.8 100 114.1 106C136 100 166 98 196 94Z" fill="${star?"#5b4a8a":"#d64541"}"/>` +
+    const capeCol = { starcape:"#5b4a8a", redcape:"#d64541", purplecape:"#8e5cc9" }[eq.cape] || "#d64541";
+    back += `<path d="M199 62C168 52 132.8 56 109.4 72C100.1 86 104.8 100 114.1 106C136 100 166 98 196 94Z" fill="${capeCol}"/>` +
       `<path d="M114.1 106C136 100 166 98 196 94" fill="none" stroke="#0003" stroke-width="2"/>` +
       `<path d="M126.6 70C142.2 66 166 64 190 66" fill="none" stroke="#fff3" stroke-width="3" stroke-linecap="round"/>` +
       (star ? `<text x="130" y="90" font-size="16">⭐</text><text x="164" y="84" font-size="11">✨</text>` : "");
@@ -280,13 +307,14 @@ function horseSVG(h, opts){
       `<path d="M170 72L169 102" stroke="#141317" stroke-width="2.4"/><rect x="163" y="101" width="13" height="5" rx="2" fill="#c9c9c9" stroke="#777"/>`;
   }
   if(eq.saddle){
-    const s = eq.saddle === "goldsaddle" ? "#f2c94c" : "#4a90d9";
+    const s = { goldsaddle:"#f2c94c", pinksaddle:"#f28cb4", greensaddle:"#4caf7a" }[eq.saddle] || "#4a90d9";
     back += `<path d="M146 70C160 64 180 63 194 67L195 91C178 96 160 96 146 91Z" fill="${s}" stroke="#fff8" stroke-width="2"/>` +
       `<path d="M185 70L188 118" stroke="#6b4a2c" stroke-width="4.5"/>` +
       `<path d="M153 71C160 58 176 56 189 65C177 70 165 72 153 71Z" fill="${shade(s,-45)}"/>` +
       `<path d="M171 72L170 102" stroke="#6b4a2c" stroke-width="2.4"/><rect x="164" y="101" width="13" height="5" rx="2" fill="#c9c9c9" stroke="#777"/>`;
   }
   if(eq.hat === "strawhat") head += `<g transform="translate(255 2) rotate(-12)"><ellipse rx="27" ry="6.5" fill="#e3c376"/><path d="M-14 0C-13 -16 13 -16 14 0Z" fill="#f1d995"/><path d="M-13.5 -3H13.5" stroke="#d64541" stroke-width="3"/></g>`;
+  if(eq.hat === "santa") head += `<g transform="translate(256 0) rotate(-14)"><path d="M-15 2C-12 -20 8 -26 22 -12C14 -14 8 -12 12 2Z" fill="#d6312f"/><rect x="-17" y="-1" width="31" height="7" rx="3.5" fill="#fff"/><circle cx="22" cy="-12" r="4.5" fill="#fff"/></g>`;
   if(eq.hat === "wreath") head += `<text x="236" y="12" font-size="20">🌸🌼</text>`;
   if(eq.hat === "crown") head += `<path d="M245 4L249 -14L257 -3L264 -16L269 4Z" fill="#ffd93d" stroke="#d9a400" stroke-width="1.2"/><circle cx="257" cy="-1" r="2" fill="#e5484d"/>`;
   if(eq.accessory === "bow") neckEq += `<text x="232" y="30" font-size="18">🎀</text>`;
@@ -697,13 +725,199 @@ function shade(hex, amt){
   return "#" + [c(n>>16), c(n>>8&255), c(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("");
 }
 
-/* ---------- timer ---------- */
+
+/* ---------- day rollover, coins, little helpers ---------- */
+function ensureToday(){
+  if(S.today !== DAY()){ S.today = DAY(); S.roundsToday = 0; S.gamesToday = 0; save(); }
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function toast(msg, ms){
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => t.hidden = true, ms || 2200);
+}
+function addCoins(n){ S.coins = clamp(S.coins + n, 0, 99999); }
+const gamesLeft = () => S.settings.gameLimit >= 99 ? Infinity : Math.max(0, S.settings.gameLimit - S.gamesToday);
+
+/* ---------- horse care: fullness, cleanliness, mood, bond ---------- */
+const DECAY = { full:3, clean:2, mood:2.5 };          // points lost per hour
+const BOND_LV = [0, 30, 80, 150, 250, 400, 600, 850, 1150, 1500];
+const BOND_TITLE = ["剛認識", "認得你了", "好朋友", "好夥伴", "很有默契", "最佳拍檔", "心有靈犀", "形影不離", "一輩子的朋友", "傳說搭檔"];
+const CARE_BOND_CAP = 30;                              // bond from feeding/brushing/petting per horse per day
+function careOf(id){
+  let c = S.care[id];
+  if(!c) c = S.care[id] = { full:80, clean:80, mood:85, bond:0, t:Date.now(), bd:DAY(), bt:0 };
+  const hrs = (Date.now() - c.t) / 3600000;
+  if(hrs > 0.02){
+    for(const k in DECAY) c[k] = clamp(c[k] - DECAY[k] * hrs, 5, 100);
+    c.t = Date.now();
+  }
+  if(c.bd !== DAY()){ c.bd = DAY(); c.bt = 0; }
+  return c;
+}
+const bondLevel = b => BOND_LV.filter(x => b >= x).length;            // 1..10
+function gainBond(id, n, fromCare){
+  const c = careOf(id);
+  if(fromCare){ n = Math.max(0, Math.min(n, CARE_BOND_CAP - c.bt)); c.bt += n; }
+  if(!n) return;
+  const before = bondLevel(c.bond);
+  c.bond += n;
+  const after = bondLevel(c.bond);
+  if(after > before){
+    addCoins(20);
+    setTimeout(() => toast(`💖 和${displayName(horseById(id))}變成「${BOND_TITLE[after-1]}」了！獎勵 20 金幣`, 3200), 400);
+  }
+}
+function changeStats(id, d){
+  const c = careOf(id);
+  for(const k in d) c[k] = clamp(c[k] + d[k], 5, 100);
+}
+function moodFace(c){
+  const avg = (c.full + c.clean + c.mood) / 3;
+  return avg >= 75 ? "😄" : avg >= 55 ? "🙂" : avg >= 35 ? "😐" : "🥺";
+}
+function horseWish(c, name){
+  if(c.full < 40) return `${name}的肚子咕嚕咕嚕叫，想吃東西`;
+  if(c.clean < 40) return `${name}身上癢癢的，想要刷毛`;
+  if(c.mood < 40) return `${name}有點無聊，想跟你玩`;
+  if(c.full < 70) return `${name}想吃點心`;
+  if(c.clean < 70) return `${name}身上有點灰塵`;
+  return `${name}今天很開心！`;
+}
+
+/* ---------- home: the stall ---------- */
+function stallArt(){
+  const planks = Array.from({length:8}, (_,i) => `<rect x="0" y="${200+i*16}" width="600" height="15" fill="${i%2?"#c9762f":"#c46f2a"}"/><path d="M0 ${215+i*16}H600" stroke="#a65b1d" stroke-width="1.2"/>`).join("");
+  const bars = Array.from({length:40}, (_,i) => `<path d="M${8+i*15} 44V196" stroke="#1d1c20" stroke-width="4"/>`).join("");
+  const straw = Array.from({length:70}, (_,i) => { const x = (i*53)%600, y = 300 + (i*17)%46, a = (i*37)%50 - 25;
+    return `<path d="M${x} ${y}l${(30*Math.cos(a/57)).toFixed(1)} ${(6*Math.sin(a/57)).toFixed(1)}" stroke="${i%3?"#e8c36a":"#d1a84a"}" stroke-width="3" stroke-linecap="round"/>`; }).join("");
+  return `<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="600" height="200" fill="#5c4330"/><rect y="40" width="600" height="160" fill="#a8d5f2"/>
+    <path d="M0 150Q120 110 240 140T480 130T600 140V200H0Z" fill="#9fd08a"/>
+    ${bars}<rect y="36" width="600" height="10" fill="#1d1c20"/><rect y="194" width="600" height="8" fill="#1d1c20"/>
+    ${planks}
+    <rect y="300" width="600" height="40" fill="#caa65a"/>${straw}
+    <g transform="translate(470 228)"><rect width="88" height="46" rx="8" fill="#7a4a24"/><rect x="6" y="6" width="76" height="16" rx="6" fill="#e2b85a"/>
+      <text x="44" y="38" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">飼料槽</text></g>
+    <g transform="translate(36 222)"><rect width="62" height="30" rx="5" fill="#1d1c20"/><text x="31" y="20" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" id="plateText"></text></g>
+  </svg>`;
+}
+let brushing = null;          // { spots:[...], start:clean }
+function renderHome(){
+  ensureToday();
+  const h = horseById(S.currentHorse), c = careOf(h.id), name = displayName(h);
+  // horse picker
+  $("horsePicker").innerHTML = S.ownedHorses.map(id => {
+    const hh = horseById(id), cc = careOf(id);
+    return `<button class="pick ${id===h.id?"active":""}" data-pick="${id}" type="button" aria-label="${displayName(hh)}">
+      <span class="pick-face">${moodFace(cc)}</span>${displayName(hh)}</button>`;
+  }).join("") + `<button class="pick add" data-goto="shop" type="button">＋ 買新馬</button>`;
+  const art = $("stallArt");
+  if(!art.firstChild) art.innerHTML = stallArt();
+  const plate = art.querySelector("#plateText"); if(plate) plate.textContent = name.slice(0, 4);
+  const key = h.id + "|" + name + "|" + JSON.stringify(gearOf(h.id));
+  const wrap = $("homeHorse");
+  if(wrap.dataset.key !== key){ wrap.innerHTML = horseSVG(h, { equipped: gearOf(h.id) }); wrap.dataset.key = key; }
+  wrap.classList.toggle("sad", c.mood < 40);
+  $("homeName").textContent = name;
+  const lv = bondLevel(c.bond);
+  $("homeBond").textContent = "💖".repeat(Math.min(lv, 5)) + (lv > 5 ? ` ×${lv}` : "") + `　${BOND_TITLE[lv-1]}`;
+  const next = BOND_LV[lv];
+  $("bondBar").style.width = (next ? (c.bond - BOND_LV[lv-1]) / (next - BOND_LV[lv-1]) * 100 : 100) + "%";
+  $("bondHint").textContent = next ? `再 ${Math.ceil(next - c.bond)} 點感情升級` : "感情已經滿級了！";
+  [["full","飽足"],["clean","乾淨"],["mood","心情"]].forEach(([k]) => {
+    const v = Math.round(c[k]);
+    const bar = $("bar-" + k); bar.style.width = v + "%";
+    bar.className = v < 40 ? "low" : v < 70 ? "mid" : "";
+    $("val-" + k).textContent = v;
+  });
+  $("bubble").textContent = brushing ? "好舒服～繼續刷！" : horseWish(c, name);
+  $("careLeft").textContent = c.bt >= CARE_BOND_CAP ? "今天照顧得很棒！感情點數明天再加" : "";
+  // food tray
+  $("foodTray").innerHTML = FOODS.map(f => {
+    const n = f.id === "hay" ? "∞" : (S.food[f.id] || 0);
+    return `<button class="food" data-feed="${f.id}" type="button" ${f.id!=="hay" && !S.food[f.id] ? "disabled" : ""}>
+      <span>${f.emoji}</span>${f.name}<small>${n}</small></button>`;
+  }).join("") + `<button class="food more" data-goto="shop" type="button"><span>🛒</span>買食物</button>`;
+  // wardrobe: everything owned can be worn by any horse
+  const g = gearOf(h.id);
+  $("wardrobe").innerHTML = S.ownedEquip.length
+    ? S.ownedEquip.map(id => { const e = EQUIPMENT.find(x => x.id === id); if(!e) return "";
+        const on = g[e.slot] === e.id;
+        return `<button class="gear ${on?"on":""}" data-wear="${e.id}" type="button" title="${SLOT_NAME[e.slot]}">${e.emoji}<small>${on?"脫下":e.name}</small></button>`; }).join("")
+    : `<p class="hint">還沒有裝備，可以玩小遊戲賺金幣，到商店買。</p>`;
+  $("brushBtn").textContent = brushing ? "刷好了" : "🪮 刷毛";
+}
+function floatFx(text){
+  const el = document.createElement("div");
+  el.className = "fx"; el.textContent = text;
+  el.style.left = (38 + Math.random()*24) + "%";
+  $("fx").appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+function feed(fid){
+  const f = FOODS.find(x => x.id === fid), id = S.currentHorse, c = careOf(id);
+  if(!f) return;
+  if(f.id !== "hay" && !S.food[f.id]) return;
+  if(c.full >= 95 && f.id !== "sugar"){ toast(`${displayName(horseById(id))}吃飽了，等一下再餵`); return; }
+  if(f.id !== "hay") S.food[f.id]--;
+  changeStats(id, { full:f.full, mood:f.mood });
+  gainBond(id, f.bond, true);
+  floatFx(`${f.emoji} 好吃！`); beep(520, .08);
+  $("homeHorse").classList.remove("munch"); void $("homeHorse").offsetWidth; $("homeHorse").classList.add("munch");
+  save(); renderHome(); renderTop();
+}
+function pet(){
+  const id = S.currentHorse;
+  changeStats(id, { mood:5 }); gainBond(id, 1, true);
+  floatFx("💖"); neigh(); save(); renderHome();
+}
+// brushing: dust spots sit on the horse's body; rub them away with a finger or the mouse
+function startBrush(){
+  const c = careOf(S.currentHorse);
+  if(c.clean >= 97){ toast("牠已經很乾淨了！"); return; }
+  const n = clamp(Math.round((100 - c.clean) / 7) + 3, 4, 14);
+  const spots = [];
+  for(let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+    const x = 168 + Math.cos(a) * r * 58, y = 84 + Math.sin(a) * r * 17;      // horse body in its viewBox
+    spots.push({ x: x / 306 * 100, y: (y + 34) / 228 * 100 });
+  }
+  brushing = { spots, start: c.clean, done: 0 };
+  $("dirt").innerHTML = spots.map((s,i) => `<i data-i="${i}" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%"></i>`).join("");
+  $("homeStage").classList.add("brushing");
+  renderHome();
+}
+function stopBrush(){
+  brushing = null; $("dirt").innerHTML = ""; $("homeStage").classList.remove("brushing"); $("brushCursor").hidden = true;
+  renderHome();
+}
+function rubAt(clientX, clientY){
+  if(!brushing) return;
+  const cur = $("brushCursor"), st = $("homeStage").getBoundingClientRect();
+  cur.hidden = false; cur.style.left = (clientX - st.left) + "px"; cur.style.top = (clientY - st.top) + "px";
+  document.querySelectorAll("#dirt i:not(.gone)").forEach(el => {
+    const r = el.getBoundingClientRect();
+    if(Math.hypot(r.left + r.width/2 - clientX, r.top + r.height/2 - clientY) < Math.max(26, r.width)){
+      el.classList.add("gone"); brushing.done++;
+      const id = S.currentHorse;
+      changeStats(id, { clean: (100 - brushing.start) / brushing.spots.length + 1 });
+      if(brushing.done === brushing.spots.length){
+        changeStats(id, { clean:100, mood:6 }); gainBond(id, 4, true);
+        floatFx("✨ 亮晶晶！"); neigh(); save();
+        setTimeout(stopBrush, 500);
+      }else beep(700 + brushing.done * 30, .04);
+      renderHome();
+    }
+  });
+}
+
+/* ---------- focus track (the old pomodoro, now one activity) ---------- */
 let phase = "idle"; // idle | focus | break | paused-focus | paused-break | done
 let endAt = 0, remainingMs = 0, rafId = null, tapJumpUntil = 0, runBlend = 0;
 const focusMs = () => S.settings.focusMin * 60000;
 const breakMs = () => S.settings.breakMin * 60000;
 const isRunning = () => phase === "focus" || phase === "break";
-const isLocked = () => isRunning() || phase.startsWith("paused");
+const isLocked = () => phase === "focus" || phase === "paused-focus";   // the break is free time: the stable is open
+const roundCoins = () => S.settings.focusMin * 3;
 
 function progressNow(){
   if(phase === "idle") return 0;
@@ -713,7 +927,6 @@ function progressNow(){
   return Math.min(1, Math.max(0, 1 - rem / total));
 }
 function jumpAmount(p){
-  // arena: airborne arc centred on each hurdle; tap preview in idle
   if(performance.now() < tapJumpUntil){
     const t = 1 - (tapJumpUntil - performance.now()) / 700;
     return Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
@@ -721,19 +934,23 @@ function jumpAmount(p){
   if(S.settings.scene !== "arena" || phase !== "focus" && !phase.startsWith("paused")) return 0;
   const T = focusMs() / 1000;
   for(const h of HURDLES){
-    const d = (p - h) * T / 0.45;            // a leap lasts about 0.9 s, centred on the hurdle
+    const d = (p - h) * T / 0.45;
     if(Math.abs(d) < 1) return Math.sin(Math.PI * (d + 1) / 2);
   }
   return 0;
 }
-function render(){
-  $("carrots").textContent = S.carrots;
+function renderTop(){
+  $("coins").textContent = S.coins;
   $("todayRounds").textContent = S.roundsToday;
-  $("totalRounds").textContent = S.roundsTotal;
+  const left = gamesLeft();
+  $("gamesLeftTop").textContent = left === Infinity ? "∞" : left;
+}
+function render(){
+  renderTop();
   const h = horseById(S.currentHorse);
   $("horseNameLabel").textContent = displayName(h);
+  $("roundReward").textContent = `專心跑完一輪可以拿 ${roundCoins()} 金幣，${displayName(h)}也會更親近你。`;
   const p = progressNow();
-  const total = phase.includes("break") ? breakMs() : focusMs();
   const rem = phase === "idle" ? focusMs()
     : phase === "done" ? 0
     : isRunning() ? Math.max(0, endAt - performance.now()) : remainingMs;
@@ -746,21 +963,20 @@ function render(){
     phase.startsWith("paused") ? "暫停中" :
     phase === "done" ? "完成了！" : "準備好了嗎？";
 
-  // horse position: winding road, continuous (decimal-second) movement
   const jump = jumpAmount(p);
   const now = performance.now();
-  const runTarget = isRunning() ? 1 : 0;              // ease between standing and galloping
+  const runTarget = isRunning() ? 1 : 0;
   runBlend += (runTarget - runBlend) * 0.12;
   if(Math.abs(runTarget - runBlend) < 0.01) runBlend = runTarget;
-  const x = 8 + p * 22;                                   // % across scene (the scenery does the travelling)
+  const x = 8 + p * 22;
   const roadY = 13.5;
   const wrap = $("horseWrap");
   wrap.style.left = x + "%";
   wrap.style.bottom = (roadY + jump * 26) + "%";
   wrap.style.transform = `rotate(${-jump * 7}deg)`;
-  const horseKey = h.id + "|" + displayName(h) + "|" + JSON.stringify(S.equipped);
-  if(wrap.dataset.key !== horseKey){                  // redraw only when horse/equipment changes
-    wrap.innerHTML = horseSVG(h, { equipped: S.equipped });
+  const horseKey = h.id + "|" + displayName(h) + "|" + JSON.stringify(gearOf(h.id));
+  if(wrap.dataset.key !== horseKey){
+    wrap.innerHTML = horseSVG(h, { equipped: gearOf(h.id) });
     wrap.dataset.key = horseKey;
   }
   poseHorseEl(wrap.firstElementChild, now / HORSE_CYCLE_MS, runBlend, jump, now / 1000);
@@ -769,11 +985,10 @@ function render(){
   dust.style.left = (x + 1) + "%"; dust.style.bottom = (roadY + 1) + "%";
   dust.classList.toggle("on", runBlend > 0.5 && jump < 0.2);
 
-  // scene + hurdles + waypoints
   const scene = $("scene");
   scene.className = "scene " + S.settings.scene;
   const art = $("sceneArt");
-  if(art && art.dataset.scene !== S.settings.scene){     // redraw scenery only when the scene changes
+  if(art && art.dataset.scene !== S.settings.scene){
     art.innerHTML = sceneArtHTML(S.settings.scene);
     art.dataset.scene = S.settings.scene;
     cacheParallax();
@@ -787,7 +1002,6 @@ function render(){
         : `<span class="mm-mark mm-half" style="left:50%">半路</span>`) +
       `<span class="mm-barn">🏠</span><span class="mm-horse" id="mmHorse">🐴</span></div>`;
   }
-  // things on the ground (hurdles, the barn) move with the ground: seconds away x ground speed
   scrollScenery(now);
   const T = (phase.includes("break") ? breakMs() : focusMs()) / 1000, gp = groundPctPerSec();
   document.querySelectorAll("#hurdles .hurdle").forEach((el, i) => {
@@ -799,7 +1013,6 @@ function render(){
   document.querySelectorAll("[data-scene]").forEach(b =>
     b.classList.toggle("active", b.dataset.scene === S.settings.scene));
 
-  // focus lock
   const locked = isLocked();
   document.querySelectorAll(".tab.lockable, .scene-switch button").forEach(b => b.disabled = locked);
   $("lockNote").hidden = !locked;
@@ -829,8 +1042,11 @@ function neigh(){ beep(660, .18); setTimeout(()=>beep(880, .28), 140); }
 
 function finishPhase(){
   if(phase === "focus"){
-    const earned = Math.max(1, Math.round(S.settings.focusMin / 5));
-    S.carrots += earned; S.roundsTotal++; S.roundsToday++;
+    ensureToday();
+    const earned = roundCoins(), id = S.currentHorse;
+    addCoins(earned); S.roundsTotal++; S.roundsToday++;
+    changeStats(id, { full:-12, clean:-18, mood:15 });   // a run makes the horse happy, hungry and dusty
+    gainBond(id, 12, false);
     phase = "done"; save(); neigh(); render();
     showDone(earned);
   }else if(phase === "break"){
@@ -844,80 +1060,301 @@ function smsLink(body){
 function showDone(earned){
   const h = horseById(S.currentHorse);
   $("doneText").textContent =
-    `${displayName(h)}跑回馬廄了！專心 ${S.settings.focusMin} 分鐘，完成第 ${S.roundsToday} 輪，拿到 ${earned} 根紅蘿蔔 🥕`;
+    `${displayName(h)}跑回馬廄了！專心 ${S.settings.focusMin} 分鐘，完成今天第 ${S.roundsToday} 輪，拿到 ${earned} 金幣 🪙。牠跑得有點餓、身上沾了灰塵，休息時可以回馬廄照顧牠。`;
   const btn = $("notifyBtn"), hint = $("notifyHint");
   const hasContact = [S.settings.dad, S.settings.mom].some(x => (x||"").trim());
   if(S.settings.notify && hasContact){
-    btn.hidden = false; btn.classList.remove("disabled");
-    btn.href = smsLink(`我完成了！專心 ${S.settings.focusMin} 分鐘，完成第 ${S.roundsToday} 輪，拿到 ${earned} 根紅蘿蔔 🥕`);
+    btn.hidden = false;
+    btn.href = smsLink(`我完成了！專心 ${S.settings.focusMin} 分鐘，完成今天第 ${S.roundsToday} 輪，拿到 ${earned} 金幣 🪙`);
     hint.textContent = "點了會打開「訊息」App，內容已經寫好，再按傳送就好。";
   }else{
     btn.hidden = true;
-    hint.textContent = S.settings.notify
-      ? "想通知爸媽的話，先在家長設定填爸爸或媽媽的電話。"
-      : "";
+    hint.textContent = S.settings.notify ? "想通知爸媽的話，先在家長設定填爸爸或媽媽的電話。" : "";
   }
   $("doneModal").hidden = false;
 }
 
-/* ---------- stable & shop ---------- */
-function renderStable(){
-  $("stableGrid").innerHTML = HORSES.map(h=>{
-    const owned = S.ownedHorses.includes(h.id);
-    const canClaim = !owned && S.roundsTotal >= h.req;
-    return `<div class="card ${S.currentHorse===h.id?"current":""}">
-      <div class="stall">${horseSVG(h, { equipped: S.currentHorse===h.id ? S.equipped : {} })}</div>
-      <h3>${displayName(h)}</h3>
-      ${owned ? `<p>${S.currentHorse===h.id?"出賽中":"已領取"}</p>
-        <button data-pick="${h.id}" ${S.currentHorse===h.id?"disabled":""}>選牠</button>
-        <button class="secondary" data-rename="${h.id}">幫牠取名字</button>`
-      : `<p>完成 ${h.req} 輪後領取（目前 ${S.roundsTotal} 輪）</p>
-        <button data-claim="${h.id}" ${canClaim?"":"disabled"}>領取</button>`}
+/* ---------- attention mini-games ----------
+   Each one is about a minute and trains one skill seen in children's attention-training research:
+   Schulte table (visual search / sustained focus), go/no-go (holding back an impulse),
+   Corsi blocks (remembering an order), pairs (visual memory). */
+const GAMES = [
+  { id:"schulte", name:"數字馬場", emoji:"🔢", skill:"眼睛專心找",
+    how:"照 1、2、3… 的順序，一個一個點乾草堆上的數字。越快越好，點錯沒關係，繼續找。", best:"秒", lower:true },
+  { id:"gonogo", name:"紅蘿蔔快手", emoji:"🥕", skill:"忍住不亂點",
+    how:"洞裡跑出 🥕 或 🍎 就快點！跑出 🪨 石頭或 🐝 蜜蜂要忍住，不能點。", best:"分" },
+  { id:"corsi", name:"馬蹄記憶", emoji:"🐾", skill:"記住順序",
+    how:"小馬會依序踩亮幾堆乾草，看完後照一樣的順序點出來。答對會越來越長。", best:"步" },
+  { id:"pairs", name:"馬兒配對", emoji:"🃏", skill:"記住位置",
+    how:"翻開兩張卡，一樣就配對成功。記住每張卡的位置，用越少步數越厲害。", best:"步", lower:true },
+];
+let game = null;                 // running game state
+const gTimers = [];
+function gLater(fn, ms){ const t = setTimeout(fn, ms); gTimers.push(t); return t; }
+function gClear(){ while(gTimers.length) clearTimeout(gTimers.pop()); cancelAnimationFrame(gClear.raf); const b = $("gameBoard"); if(b){ b._pd = null; b.onclick = null; } }
+
+function renderGames(){
+  ensureToday();
+  const left = gamesLeft();
+  $("gamesLeft").textContent = left === Infinity ? "今天可以一直玩。" : left ? `今天還可以玩 ${left} 次。` : "今天的小遊戲玩完了，明天再來！想賺更多金幣，可以去專心跑道。";
+  $("gameMenu").innerHTML = GAMES.map(g => {
+    const b = g.id === "schulte"
+      ? (S.best.schulte4 != null || S.best.schulte5 != null ? `4×4 ${S.best.schulte4 ?? "—"}／5×5 ${S.best.schulte5 ?? "—"}` : null)
+      : S.best[g.id];
+    return `<div class="card game-card"><div class="game-emoji">${g.emoji}</div><h3>${g.name}</h3>
+      <p class="skill">練習：${g.skill}</p><p class="hint">${g.how}</p>
+      <p class="best">${b != null ? `最佳紀錄：${b} ${g.best}` : "還沒有紀錄"}</p>
+      ${g.id === "schulte" ? `<div class="two"><button data-play="schulte:4" ${left?"":"disabled"} type="button">4×4 暖身</button><button data-play="schulte:5" ${left?"":"disabled"} type="button">5×5 挑戰</button></div>`
+        : `<button data-play="${g.id}" ${left?"":"disabled"} type="button">開始</button>`}
     </div>`;
   }).join("");
 }
+function openGame(id, opt){
+  if(!gamesLeft()) return;
+  const g = GAMES.find(x => x.id === id);
+  $("gameMenuWrap").hidden = true; $("gameStage").hidden = false;
+  $("gameTitle").textContent = `${g.emoji} ${g.name}`;
+  $("gameHow").textContent = g.how;
+  $("gameInfo").textContent = "";
+  $("gameBoard").className = "game-board " + id;
+  $("gameBoard").innerHTML = `<button class="primary big" id="gameGo" type="button">準備好了，開始！</button>`;
+  $("gameResult").hidden = true;
+  $("gameGo").addEventListener("click", () => {
+    ensureToday(); S.gamesToday++; save(); renderTop();
+    ({ schulte:startSchulte, gonogo:startGoNoGo, corsi:startCorsi, pairs:startPairs })[id](opt);
+  });
+  game = { id, opt };
+}
+function closeGame(){
+  gClear(); game = null;
+  $("gameStage").hidden = true; $("gameMenuWrap").hidden = false; renderGames();
+}
+function endGame(score, coins, detail){
+  gClear();
+  const g = GAMES.find(x => x.id === game.id);
+  const key = game.id === "schulte" ? "schulte" + game.opt : game.id;
+  const prev = S.best[key];
+  const better = prev == null || (g.lower ? score < prev : score > prev);
+  if(better) S.best[key] = score;
+  (S.hist[key] = S.hist[key] || []).push({ d: new Date().toISOString().slice(0,10), s: score });
+  if(S.hist[key].length > 20) S.hist[key].shift();
+  addCoins(coins); gainBond(S.currentHorse, 3, false); changeStats(S.currentHorse, { mood:4 });
+  save(); renderTop();
+  $("gameResult").hidden = false;
+  $("gameResult").innerHTML = `<div class="modal-emoji">${better && prev != null ? "🏆" : "🎉"}</div>
+    <h3>${score} ${g.best}${better && prev != null ? "，打破紀錄了！" : ""}</h3>
+    <p>${detail}</p><p class="coins-won">拿到 ${coins} 金幣 🪙</p>
+    ${parentNotifyHTML(`我玩了「${g.name}」，成績 ${score} ${g.best}${better && prev != null ? "，打破紀錄了" : ""}，拿到 ${coins} 金幣 🪙`)}
+    <div class="controls">${gamesLeft() ? `<button class="primary" data-play="${game.id}${game.opt ? ":" + game.opt : ""}" type="button">再玩一次</button>` : ""}
+    <button data-closegame type="button">回小遊戲</button><button data-goto="home" type="button">回馬廄</button></div>
+    ${gamesLeft() ? "" : `<p class="hint">今天的小遊戲次數用完了。</p>`}`;
+  neigh();
+}
+$("gameBoard").addEventListener("pointerdown", e => { const b = $("gameBoard"); if(b._pd) b._pd(e); });
+function parentNotifyHTML(msg){
+  if(!S.settings.notify) return "";
+  const hasContact = [S.settings.dad, S.settings.mom].some(x => (x||"").trim());
+  if(!hasContact) return `<p class="hint">想通知爸媽的話，先在家長設定填爸爸或媽媽的電話。</p>`;
+  return `<a class="notify-btn" href="${smsLink(msg).replace(/"/g, "&quot;")}">用 iMessage 告訴爸媽 📱</a>
+    <p class="hint">點了會打開「訊息」App，內容已經寫好，再按傳送就好。</p>`;
+}
+function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// 1. Schulte table
+function startSchulte(n){
+  n = Number(n) || 5;
+  const N = n * n, nums = shuffle(Array.from({length:N}, (_,i) => i + 1));
+  let next = 1, miss = 0; const t0 = performance.now();
+  const board = $("gameBoard");
+  board.style.setProperty("--n", n);
+  board.innerHTML = nums.map(v => `<button class="bale" data-v="${v}" type="button">${v}</button>`).join("");
+  const info = () => { $("gameInfo").textContent = `找 ${next}　　⏱ ${((performance.now() - t0) / 1000).toFixed(1)} 秒`; };
+  const loop = () => { info(); gClear.raf = requestAnimationFrame(loop); }; loop();
+  board.onclick = e => {
+    const b = e.target.closest(".bale"); if(!b || b.classList.contains("done")) return;
+    if(+b.dataset.v === next){
+      b.classList.add("done"); b.textContent = "🐾"; beep(600 + next * 8, .05); next++;
+      if(next > N){
+        board.onclick = null;
+        const sec = Math.round((performance.now() - t0) / 100) / 10;
+        const target = n === 5 ? 45 : 22;
+        const coins = clamp(Math.round((n === 5 ? 10 : 6) + (target - sec) / (n === 5 ? 4 : 3) - miss), 3, 20);
+        endGame(sec, coins, `${N} 個數字全部找到了，點錯 ${miss} 次。`);
+      }
+    }else{ miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+  };
+}
+
+// 2. Go / No-go
+function startGoNoGo(){
+  const board = $("gameBoard");
+  board.innerHTML = Array.from({length:9}, (_,i) => `<div class="hole" data-h="${i}"><span></span></div>`).join("");
+  const LEN = 45000, t0 = performance.now();
+  let score = 0, hit = 0, goTotal = 0, held = 0, noTotal = 0, slip = 0, streak = 0, cur = null;
+  const info = () => {
+    const left = Math.max(0, Math.ceil((LEN - (performance.now() - t0)) / 1000));
+    $("gameInfo").textContent = `得分 ${score}　　連續 ${streak}　　⏱ ${left}`;
+  };
+  const loop = () => { info(); gClear.raf = requestAnimationFrame(loop); }; loop();
+  const pop = () => {
+    const el = performance.now() - t0;
+    if(el >= LEN){
+      board._pd = null;
+      const coins = clamp(Math.round(score * 0.45), 2, 20);
+      endGame(score, coins, `點到 ${hit}/${goTotal} 個好吃的，忍住沒點石頭和蜜蜂 ${held}/${noTotal} 次。`);
+      return;
+    }
+    const speed = 1 - Math.min(1, el / LEN) * 0.35;           // gets a little faster
+    const go = Math.random() < 0.72;
+    const item = go ? (Math.random() < .6 ? "🥕" : "🍎") : (Math.random() < .5 ? "🪨" : "🐝");
+    const holes = board.querySelectorAll(".hole");
+    let k; do{ k = Math.floor(Math.random() * 9); }while(cur && cur.k === k);
+    const show = 900 * speed;
+    cur = { k, go, tapped:false };
+    if(go) goTotal++; else noTotal++;
+    const span = holes[k].firstElementChild;
+    span.textContent = item; holes[k].classList.add("up");
+    const me = cur;
+    gLater(() => {
+      holes[k].classList.remove("up", "good", "bad");
+      if(!me.tapped){ if(me.go) streak = 0; else { held++; } }
+      gLater(pop, 250 + Math.random() * 350 * speed);
+    }, show);
+  };
+  board._pd = e => {
+    const h = e.target.closest(".hole"); if(!h || !cur || cur.tapped || +h.dataset.h !== cur.k || !h.classList.contains("up")) return;
+    cur.tapped = true;
+    if(cur.go){ hit++; streak++; score += 1 + (streak >= 5 ? 1 : 0); h.classList.add("good"); beep(760, .05); }
+    else { slip++; streak = 0; score = Math.max(0, score - 2); h.classList.add("bad"); beep(200, .15); }
+  };
+  gLater(pop, 600);
+}
+
+// 3. Corsi blocks
+function startCorsi(){
+  const POS = [[12,18],[44,10],[78,20],[22,50],[56,42],[86,56],[10,82],[42,78],[74,86]];
+  const board = $("gameBoard");
+  board.innerHTML = POS.map((p,i) => `<button class="hay" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" type="button" disabled>🌾</button>`).join("");
+  const bales = board.querySelectorAll(".hay");
+  let len = 3, lives = 2, best = 0, seq = [], pos = 0, input = false;
+  const say = m => { $("gameInfo").textContent = `${m}　　長度 ${len}　　❤️ ${lives}`; };
+  const play = () => {
+    input = false; bales.forEach(b => b.disabled = true);
+    seq = []; for(let i = 0; i < len; i++){ let k; do{ k = Math.floor(Math.random()*9); }while(seq[i-1] === k); seq.push(k); }
+    say("仔細看…");
+    seq.forEach((k, i) => {
+      gLater(() => { bales[k].classList.add("lit"); bales[k].textContent = "🐴"; beep(440 + k * 40, .12); }, 700 + i * 850);
+      gLater(() => { bales[k].classList.remove("lit"); bales[k].textContent = "🌾"; }, 700 + i * 850 + 550);
+    });
+    gLater(() => { input = true; pos = 0; bales.forEach(b => b.disabled = false); say("換你點！"); }, 700 + len * 850);
+  };
+  board.onclick = e => {
+    const b = e.target.closest(".hay"); if(!b || !input) return;
+    const k = +b.dataset.i;
+    b.classList.add("tap"); gLater(() => b.classList.remove("tap"), 200);
+    if(k === seq[pos]){
+      beep(440 + k * 40, .08); pos++;
+      if(pos === seq.length){ best = Math.max(best, len); input = false; say("答對了！"); len++; gLater(play, 900); }
+    }else{
+      input = false; lives--; beep(200, .2);
+      b.classList.add("wrong"); gLater(() => b.classList.remove("wrong"), 600);
+      if(lives <= 0){
+        board.onclick = null;
+        const score = best;
+        endGame(score, clamp(score * 3 - 3, 3, 24), score ? `最長記住 ${score} 步的順序。` : "這次比較難，再試一次會更好！");
+      }else{ say("差一點，再一次"); gLater(play, 1100); }
+    }
+  };
+  play();
+}
+
+// 4. Pairs
+function startPairs(){
+  const faces = shuffle(["🐴","🦄","🥕","🍎","🌾","🏆","🎀","👒"].flatMap(x => [x, x]));
+  const board = $("gameBoard");
+  board.innerHTML = faces.map((f,i) => `<button class="pcard" data-i="${i}" type="button"><span>${f}</span></button>`).join("");
+  let open = [], moves = 0, found = 0, busy = false;
+  $("gameInfo").textContent = "翻兩張卡　　步數 0";
+  board.onclick = e => {
+    const c = e.target.closest(".pcard"); if(!c || busy || c.classList.contains("up")) return;
+    c.classList.add("up"); open.push(c); beep(520, .04);
+    if(open.length < 2) return;
+    moves++;
+    const [a, b] = open; open = [];
+    if(faces[a.dataset.i] === faces[b.dataset.i]){
+      found++; a.classList.add("match"); b.classList.add("match"); beep(880, .08);
+      if(found === 8){ board.onclick = null; gLater(() => endGame(moves, clamp(22 - (moves - 8), 4, 18), `用 ${moves} 步找到 8 對。`), 500); }
+    }else{
+      busy = true;
+      gLater(() => { a.classList.remove("up"); b.classList.remove("up"); busy = false; }, 800);
+    }
+    $("gameInfo").textContent = `翻兩張卡　　步數 ${moves}`;
+  };
+}
+
+/* ---------- shop: food, gear, horses ---------- */
+let pendingHorse = null;
 function renderShop(){
-  $("shopGrid").innerHTML = EQUIPMENT.map(e=>{
+  $("shopCoins").textContent = S.coins;
+  $("foodShop").innerHTML = FOODS.filter(f => f.price).map(f => `<div class="card">
+      <div class="shop-emoji">${f.emoji}</div><h3>${f.name}</h3><p>🪙 ${f.price}　家裡有 ${S.food[f.id] || 0} 個</p>
+      <p class="hint">飽足 +${f.full}　心情 +${f.mood}</p>
+      <button data-buyfood="${f.id}" ${S.coins >= f.price ? "" : "disabled"} type="button">買一個</button></div>`).join("");
+  $("gearShop").innerHTML = EQUIPMENT.map(e => {
     const owned = S.ownedEquip.includes(e.id);
-    const wearing = S.equipped[e.slot] === e.id;
-    return `<div class="card"><div style="font-size:44px">${e.emoji}</div>
-      <h3>${e.name}</h3><p>🥕 ${e.price}</p>
-      ${owned
-        ? `<button data-wear="${e.id}" ${wearing?"disabled":""}>${wearing?"穿著中":"穿上"}</button>
-           ${wearing?`<button class="secondary" data-unwear="${e.slot}">脫下</button>`:""}`
-        : `<button data-buy="${e.id}" ${S.carrots>=e.price?"":"disabled"}>買下來</button>`}
-    </div>`;
+    return `<div class="card"><div class="shop-emoji">${e.emoji}</div><h3>${e.name}</h3><p>${owned ? "已經有了" : "🪙 " + e.price}</p>
+      <p class="hint">${SLOT_NAME[e.slot]}</p>
+      ${owned ? `<button data-wear="${e.id}" type="button">${gearOf(S.currentHorse)[e.slot] === e.id ? "脫下" : "給" + displayName(horseById(S.currentHorse)) + "穿"}</button>`
+              : `<button data-buy="${e.id}" ${S.coins >= e.price ? "" : "disabled"} type="button">買下來</button>`}</div>`;
+  }).join("");
+  $("horseShop").innerHTML = HORSES.map(h => {
+    const owned = S.ownedHorses.includes(h.id);
+    return `<div class="card ${owned ? "owned" : ""}"><div class="stall">${horseSVG(h, { equipped: owned ? gearOf(h.id) : {} })}</div>
+      <h3>${displayName(h)}</h3>
+      ${owned ? `<p>已經在你的馬廄</p><button data-pick="${h.id}" data-goto="home" type="button">去看牠</button>`
+              : `<p>🪙 ${h.price}</p><button data-buyhorse="${h.id}" ${S.coins >= h.price ? "" : "disabled"} type="button">${pendingHorse === h.id ? `確定花 ${h.price} 金幣？` : "帶牠回家"}</button>`}</div>`;
   }).join("");
 }
+
+/* ---------- parent settings ---------- */
 function renderParent(){
   $("focusMin").value = S.settings.focusMin;
   $("breakMin").value = S.settings.breakMin;
   $("sceneSelect").value = S.settings.scene;
+  $("gameLimit").value = String(S.settings.gameLimit);
   $("soundToggle").checked = S.settings.sound;
   $("notifyToggle").checked = S.settings.notify;
   $("dadContact").value = S.settings.dad;
   $("momContact").value = S.settings.mom;
-  if(document.activeElement !== $("carrotInput")) $("carrotInput").value = S.carrots;
-  $("testSms").href = smsLink("測試：蕃茄鐘通知爸媽功能 🐴");
+  if(document.activeElement !== $("coinInput")) $("coinInput").value = S.coins;
+  $("testSms").href = smsLink("測試：小馬牧場通知爸媽功能 🐴");
   $("parentProgress").textContent =
-    `累計完成 ${S.roundsTotal} 輪，今天 ${S.roundsToday} 輪，紅蘿蔔 ${S.carrots} 根，已領取 ${S.ownedHorses.length}/7 匹馬。`;
+    `專心跑道累計 ${S.roundsTotal} 輪，今天 ${S.roundsToday} 輪；今天玩了 ${S.gamesToday} 次小遊戲；金幣 ${S.coins}；有 ${S.ownedHorses.length}/${HORSES.length} 匹馬。`;
+  const rows = [["schulte4","數字馬場 4×4","秒",true],["schulte5","數字馬場 5×5","秒",true],["gonogo","紅蘿蔔快手","分"],["corsi","馬蹄記憶","步"],["pairs","馬兒配對","步",true]];
+  $("gameRecords").innerHTML = `<tr><th>遊戲</th><th>最佳</th><th>最近 5 次</th></tr>` + rows.map(([k, n, u, low]) => {
+    const h = S.hist[k] || [];
+    return `<tr><td>${n}</td><td>${S.best[k] != null ? S.best[k] + " " + u : "—"}</td><td>${h.slice(-5).map(x => x.s).join("、") || "—"}</td></tr>`;
+  }).join("");
 }
-function renderAll(){ render(); renderStable(); renderShop(); renderParent(); }
+function renderAll(){ render(); renderHome(); renderGames(); renderShop(); renderParent(); }
 
-/* ---------- events ---------- */
+/* ---------- tabs ---------- */
 window.addEventListener("resize", () => sizeParallax());
+let currentTab = "home";
 function showTab(name){
-  if(name !== "parent") parentUnlocked = false;          // leaving parent settings locks it again
+  if(name !== "parent") parentUnlocked = false;
+  if(name !== "games" && game) closeGame();
+  if(name !== "home" && brushing) stopBrush();
+  currentTab = name;
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active", x.dataset.tab===name));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+name));
   renderAll();
+  if(name === "track"){ sizeParallax(); render(); }
+  window.scrollTo(0, 0);
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
   if(t.disabled) return;
-  if(t.dataset.tab === "parent" && !parentUnlocked){
-    openPin(S.settings.pinHash ? "enter" : "setup1");
-    return;
-  }
+  if(t.dataset.tab === "parent" && !parentUnlocked){ openPin(S.settings.pinHash ? "enter" : "setup1"); return; }
   showTab(t.dataset.tab);
 }));
 
@@ -961,14 +1398,14 @@ function submitPin(){
   if(!/^\d{4,8}$/.test(v)){ openPin(pinMode, "請輸入 4 到 8 位數字。"); return; }
   if(pinMode === "setup1" || pinMode === "change1"){
     const next = pinMode === "setup1" ? "setup2" : "change2";
-    pinFirst = v; const keep = v; openPin(next); pinFirst = keep; return;
+    const keep = v; openPin(next); pinFirst = keep; return;
   }
   if(v !== pinFirst){ openPin(pinMode === "setup2" ? "setup1" : "change1", "兩次輸入的密碼不一樣，請重新設定。"); return; }
   S.settings.pinHash = hashPin(v); save();
   const wasSetup = pinMode === "setup2";
   closePin();
   if(wasSetup){ parentUnlocked = true; showTab("parent"); }
-  else { $("carrotNote").textContent = "家長密碼已更新。"; }
+  else { $("coinNote").textContent = "家長密碼已更新。"; }
 }
 $("pinOk").addEventListener("click", submitPin);
 $("pinInput").addEventListener("keydown", e => { if(e.key === "Enter") submitPin(); });
@@ -979,15 +1416,17 @@ $("pinForgot").addEventListener("click", () => {
 });
 $("pinChange").addEventListener("click", () => { if(parentUnlocked) openPin("change1"); });
 
-/* ---------- parent: adjust carrots by hand ---------- */
-const carrotClamp = v => Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
-$("carrotMinus").addEventListener("click", () => { $("carrotInput").value = carrotClamp($("carrotInput").value) - 1 < 0 ? 0 : carrotClamp($("carrotInput").value) - 1; });
-$("carrotPlus").addEventListener("click", () => { $("carrotInput").value = carrotClamp(Number($("carrotInput").value) + 1); });
-$("carrotSave").addEventListener("click", () => {
+/* ---------- parent: adjust coins by hand ---------- */
+const coinClamp = v => clamp(Math.floor(Number(v) || 0), 0, 99999);
+$("coinMinus").addEventListener("click", () => { $("coinInput").value = Math.max(0, coinClamp($("coinInput").value) - 10); });
+$("coinPlus").addEventListener("click", () => { $("coinInput").value = coinClamp(Number($("coinInput").value) + 10); });
+$("coinSave").addEventListener("click", () => {
   if(!parentUnlocked) return;
-  S.carrots = carrotClamp($("carrotInput").value); save(); renderAll();
-  $("carrotNote").textContent = `已經改成 ${S.carrots} 根紅蘿蔔 🥕`;
+  S.coins = coinClamp($("coinInput").value); save(); renderAll();
+  $("coinNote").textContent = `已經改成 ${S.coins} 金幣 🪙`;
 });
+
+/* ---------- track controls ---------- */
 document.querySelectorAll("[data-scene]").forEach(b => b.addEventListener("click", () => {
   if(isLocked()) return;
   S.settings.scene = b.dataset.scene; save(); renderAll();
@@ -1016,47 +1455,86 @@ $("doneClose").addEventListener("click", () => {
   phase = "break"; endAt = performance.now() + breakMs();
   render(); startLoop();
 });
-document.body.addEventListener("click", e => {
-  const d = e.target.dataset || {};
-  if(isLocked()) return;
-  if(d.claim){ S.ownedHorses.push(d.claim); S.currentHorse = d.claim; }
-  else if(d.pick){ S.currentHorse = d.pick; }
-  else if(d.rename){
-    const h = horseById(d.rename);
-    if(!S.ownedHorses.includes(h.id)) return;
-    const name = prompt(`幫「${h.name}」取名字（最多 12 個字，留空恢復原名）`, S.names[h.id] || "");
-    if(name === null) return;
-    const trimmed = name.trim().slice(0, 12);
-    if(trimmed) S.names[h.id] = trimmed; else delete S.names[h.id];
-  }
-  else if(d.buy){
-    const item = EQUIPMENT.find(x=>x.id===d.buy);
-    if(!item || S.carrots < item.price) return;
-    S.carrots -= item.price; S.ownedEquip.push(item.id); S.equipped[item.slot] = item.id;
-  }
-  else if(d.wear){
-    const item = EQUIPMENT.find(x=>x.id===d.wear);
-    if(item) S.equipped[item.slot] = item.id;
-  }
-  else if(d.unwear){ delete S.equipped[d.unwear]; }
-  else return;
+$("doneHome").addEventListener("click", () => {
+  $("doneModal").hidden = true;
+  phase = "break"; endAt = performance.now() + breakMs();
+  render(); startLoop(); showTab("home");
+});
+
+/* ---------- home controls ---------- */
+$("brushBtn").addEventListener("click", () => brushing ? stopBrush() : startBrush());
+$("petBtn").addEventListener("click", pet);
+$("homeHorse").addEventListener("click", () => { if(!brushing) pet(); });
+$("renameBtn").addEventListener("click", () => {
+  const h = horseById(S.currentHorse);
+  const name = prompt(`幫「${h.name}」取名字（最多 12 個字，留空恢復原名）`, S.names[h.id] || "");
+  if(name === null) return;
+  const trimmed = name.trim().slice(0, 12);
+  if(trimmed) S.names[h.id] = trimmed; else delete S.names[h.id];
   save(); renderAll();
 });
-[["focusMin","focusMin",Number],["breakMin","breakMin",Number],
+const stage = $("homeStage");
+stage.addEventListener("pointerdown", e => { if(brushing){ stage.setPointerCapture && stage.setPointerCapture(e.pointerId); rubAt(e.clientX, e.clientY); } });
+stage.addEventListener("pointermove", e => { if(brushing) rubAt(e.clientX, e.clientY); });
+stage.addEventListener("pointerleave", () => { $("brushCursor").hidden = true; });
+
+/* ---------- one click handler for buttons built from data ---------- */
+document.body.addEventListener("click", e => {
+  const el = e.target.closest("button, a"); if(!el) return;
+  const d = el.dataset || {};
+  if(d.play){ const [id, opt] = d.play.split(":"); openGame(id, opt); return; }
+  if(d.closegame !== undefined){ closeGame(); return; }
+  if(isLocked() && (d.pick || d.buy || d.buyhorse || d.buyfood || d.wear || d.feed)) return;
+  let changed = true;
+  if(d.pick){ if(brushing) stopBrush(); if(S.ownedHorses.includes(d.pick)) S.currentHorse = d.pick; }
+  else if(d.feed){ feed(d.feed); changed = false; }
+  else if(d.buyfood){
+    const f = FOODS.find(x => x.id === d.buyfood);
+    if(!f || S.coins < f.price) return;
+    S.coins -= f.price; S.food[f.id] = (S.food[f.id] || 0) + 1; toast(`買了一個${f.name}，在馬廄餵牠吧！`);
+  }
+  else if(d.buy){
+    const item = EQUIPMENT.find(x => x.id === d.buy);
+    if(!item || S.coins < item.price || S.ownedEquip.includes(item.id)) return;
+    S.coins -= item.price; S.ownedEquip.push(item.id); gearOf(S.currentHorse)[item.slot] = item.id;
+    toast(`${displayName(horseById(S.currentHorse))}戴上${item.name}了！`);
+  }
+  else if(d.buyhorse){
+    const h = HORSES.find(x => x.id === d.buyhorse);
+    if(!h || S.coins < h.price || S.ownedHorses.includes(h.id)) return;
+    if(pendingHorse !== h.id){ pendingHorse = h.id; renderShop(); return; }     // first tap asks, second tap buys
+    pendingHorse = null;
+    S.coins -= h.price; S.ownedHorses.push(h.id); S.currentHorse = h.id; careOf(h.id);
+    toast(`歡迎${h.name}來到你的馬廄！`, 3000);
+    save(); showTab("home"); return;
+  }
+  else if(d.wear){
+    const item = EQUIPMENT.find(x => x.id === d.wear), g = gearOf(S.currentHorse);
+    if(item && S.ownedEquip.includes(item.id)){ if(g[item.slot] === item.id) delete g[item.slot]; else g[item.slot] = item.id; }
+  }
+  else changed = false;
+  if(changed){ save(); renderAll(); }
+  if(d.goto && !isLocked()) showTab(d.goto);
+});
+$("gameQuit").addEventListener("click", () => {
+  closeGame();
+});
+[["focusMin","focusMin",Number],["breakMin","breakMin",Number],["gameLimit","gameLimit",Number],
  ["sceneSelect","scene",String],["dadContact","dad",String],["momContact","mom",String]
 ].forEach(([id,key,cast]) => $(id).addEventListener("change", e => {
   S.settings[key] = cast(e.target.value); save(); renderAll();
 }));
 $("soundToggle").addEventListener("change", e => { S.settings.sound = e.target.checked; save(); });
 $("notifyToggle").addEventListener("change", e => { S.settings.notify = e.target.checked; save(); renderParent(); });
-$("dadContact").addEventListener("input", e => { S.settings.dad = e.target.value; save(); $("testSms").href = smsLink("測試：蕃茄鐘通知爸媽功能 🐴"); });
-$("momContact").addEventListener("input", e => { S.settings.mom = e.target.value; save(); $("testSms").href = smsLink("測試：蕃茄鐘通知爸媽功能 🐴"); });
+$("dadContact").addEventListener("input", e => { S.settings.dad = e.target.value; save(); $("testSms").href = smsLink("測試：小馬牧場通知爸媽功能 🐴"); });
+$("momContact").addEventListener("input", e => { S.settings.mom = e.target.value; save(); $("testSms").href = smsLink("測試：小馬牧場通知爸媽功能 🐴"); });
 $("resetAll").addEventListener("click", () => {
-  if(!confirm("確定要清除全部進度嗎？馬、裝備和紅蘿蔔都會不見。")) return;
-  const pin = S.settings.pinHash;                       // keep the parent password
+  if(!confirm("確定要清除全部進度嗎？馬、裝備、金幣和遊戲紀錄都會不見。")) return;
+  const pin = S.settings.pinHash;
   S = defaultState(); S.settings.pinHash = pin; phase = "idle"; save(); renderAll();
 });
 if("wakeLock" in navigator){
   document.addEventListener("click", () => { navigator.wakeLock.request("screen").catch(()=>{}); }, { once:true });
 }
+setInterval(() => { if(currentTab === "home" && !brushing) renderHome(); renderTop(); }, 60000);   // stats drift slowly
 renderAll();
